@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIKI Sports Complex Management System</title>
+    <!-- Load React and ReactDOM -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.development.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.development.js"></script>
+    <!-- Load Babel for JSX compilation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; /* gray-300 */
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; /* gray-400 */
+        }
+        /* Ensure the body covers the full viewport height */
+        body {
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans antialiased">
+
+    <!-- The root element where the React app will be mounted -->
+    <div id="root"></div>
+
+    <!-- Your React Component Code -->
+    <script type="text/babel">
+        const { useState } = React;
+        
+        // --- ICON IMPLEMENTATION (Using inline SVG for stability) ---
+        const Icon = ({ name, className = 'w-6 h-6', stroke = 'currentColor' }) => {
+            const icons = {
+                // Mapping Lucide names to SVG paths
+                Bell: "M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9zm-1.83 13a4 4 0 0 1-7.34 0",
+                LogOut: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
+                Calendar: "M8 2v4M16 2v4M21 18H3M20 7H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zM4 11h16",
+                MapPin: "M12 21.7c-3.6-3.6-6-7.8-6-11.7a6 6 0 0 1 12 0c0 3.9-2.4 8.1-6 11.7zM12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+                Clock: "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zM12 6v6l4 2",
+                Users: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M18 8a3 3 0 1 0-6 0 3 3 0 0 0 6 0zM10 5a3 3 0 1 0-6 0 3 3 0 0 0 6 0z",
+                RefreshCw: "M23 4v6h-6M1 20v-6h6M3.5 9a8 8 0 1 1 12.87-3.9 8 8 0 0 1-3.9 12.87M20 4.5V11a9 9 0 0 0-18 0M12 11v6",
+                Database: "M22 12V6M2 12v6m0-6h20m-2-6V6m-18 6V6m18 6v6M2 6v6m0 0h20M4 6h16c1.1 0 2 .9 2 2v4c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V8c0-1.1.9-2 2-2zM4 18h16c1.1 0 2 .9 2 2v2H2v-2c0-1.1.9-2 2-2z",
+                AlertTriangle: "M10.29 3.86L1.87 18a2 2 0 0 0 1.73 3h16.75a2 2 0 0 0 1.73-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4m0 4h.01",
+                MessageSquare: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
+                Trash2: "M3 6h18M19 6v14c0 1.1-.9 2-2 2H7c-1.1 0-2-.9-2-2V6M10 11v6M14 11v6M8 6V4c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2v2",
+                X: "M18 6L6 18M6 6l12 12",
+                Check: "M20 6L9 17l-5-5",
+                Search: "M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-6-6",
+            };
+
+            const path = icons[name];
+            if (!path) return null;
+
+            return (
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke={stroke}
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className={className}
+                >
+                    <path d={path} />
+                </svg>
+            );
+        };
+        
+        // Define Icon variables for cleaner JSX usage
+        const { Bell, LogOut, Calendar, MapPin, Clock, Users, RefreshCw, Database, AlertTriangle, MessageSquare, Trash2, X, Check, Search } = {
+            Bell: (props) => <Icon name="Bell" {...props} />,
+            LogOut: (props) => <Icon name="LogOut" {...props} />,
+            Calendar: (props) => <Icon name="Calendar" {...props} />,
+            MapPin: (props) => <Icon name="MapPin" {...props} />,
+            Clock: (props) => <Icon name="Clock" {...props} />,
+            Users: (props) => <Icon name="Users" {...props} />,
+            RefreshCw: (props) => <Icon name="RefreshCw" {...props} />,
+            Database: (props) => <Icon name="Database" {...props} />,
+            AlertTriangle: (props) => <Icon name="AlertTriangle" {...props} />,
+            MessageSquare: (props) => <Icon name="MessageSquare" {...props} />,
+            Trash2: (props) => <Icon name="Trash2" {...props} />,
+            X: (props) => <Icon name="X" {...props} />,
+            Check: (props) => <Icon name="Check" {...props} />,
+            Search: (props) => <Icon name="Search" {...props} />,
+        };
+
+
+        const GIKISportsComplex = () => {
+          // --- STATE INITIALIZATION (All hooks declared unconditionally at the top) ---
+          const [currentPage, setCurrentPage] = useState('login');
+          const [userType, setUserType] = useState('');
+          const [currentUser, setCurrentUser] = useState(null); 
+          const [notification, setNotification] = useState(null); // { message: string, type: 'success'|'info'|'error' }
+          const [breadcrumbs, setBreadcrumbs] = useState(['Dashboard']);
+
+          // DEMO & AUTH STATE
+          const [demoRole, setDemoRole] = useState('Admin'); // Default role for demo select
+
+          // NOTIFICATION STATES
+          const [showNotifications, setShowNotifications] = useState(false);
+          const [unreadCount, setUnreadCount] = useState(3);
+          const [mockNotifications, setMockNotifications] = useState([
+            { id: 3, message: 'New facility booking request submitted by S1001.', type: 'info', isRead: false },
+            { id: 2, message: 'Admin alert: Swimming Pool maintenance scheduled.', type: 'warning', isRead: false },
+            { id: 1, message: 'Welcome to GIKI Sports Complex Management System.', type: 'success', isRead: false },
+          ]);
+
+          // BOOKING STATES
+          const [bookings, setBookings] = useState([
+            // Confirmed bookings (old mock data for initial display)
+            { id: 1, facility: 'Badminton Court 3', date: 'Nov 25, 2025', time: '7:00 PM', status: 'Confirmed', userRef: 'S1001', paymentStatus: 'Paid' },
+            // Pending request example (for Admin to approve)
+            { id: 2, facility: 'Cricket', date: 'Dec 01, 2025', time: '6:15 PM', status: 'Pending', userRef: 'C3002', paymentStatus: 'Pending' },
+            // Confirmed booking
+            { id: 3, facility: 'Volleyball', date: 'Nov 27, 2025', time: '8:00 PM', status: 'Confirmed', userRef: 'F2005', paymentStatus: 'Paid' },
+          ]);
+          const [selectedFacility, setSelectedFacility] = useState('');
+          const [selectedTime, setSelectedTime] = useState('');
+          const [bookingToReschedule, setBookingToReschedule] = useState(null);
+          
+          // ADMIN FILTER/MANAGEMENT STATES
+          const [filteredFacility, setFilteredFacility] = useState(null); // Used for Admin booking filter
+          const [adminBookingTab, setAdminBookingTab] = useState('Booked'); // 'Booked', 'Requests', 'Available'
+          const [adminAvailabilityTab, setAdminAvailabilityTab] = useState('Available'); // New tab state for availability page
+
+          // USER & MOCK DATA
+          const [userRecords] = useState([
+            { id: 'S1001', name: 'Bilal Ahmed', type: 'Student', feeStatus: 'Paid', email: 'bilal@giki.edu.pk' },
+            { id: 'F2005', name: 'Dr. Ayesha Khan', type: 'Faculty', feeStatus: 'Paid', email: 'ayesha@giki.edu.pk' },
+            { id: 'C3002', name: 'Coach Hassan', type: 'Coach', feeStatus: 'Pending', email: 'hassan@giki.edu.pk' },
+            { id: 'P4009', name: 'Admin User', type: 'Admin', feeStatus: 'Paid', email: 'admin@giki.edu.pk' },
+            { id: 'S9999', name: 'Student Default', type: 'Student', feeStatus: 'Pending', email: 'default@giki.edu.pk' },
+          ]);
+
+          // MAINTENANCE ALERT STATE
+          const [maintenanceFacility, setMaintenanceFacility] = useState('');
+          const [maintenanceDateStart, setMaintenanceDateStart] = useState('');
+          const [maintenanceDateEnd, setMaintenanceDateEnd] = useState('');
+          const [maintenanceReason, setMaintenanceReason] = useState('');
+          
+          // MOCK MAINTENANCE RECORDS
+          const [maintenanceRecords, setMaintenanceRecords] = useState([
+              { id: 1, facility: 'Swimming Pool', reason: 'Annual cleaning', start: '2025-12-10', end: '2025-12-15', status: 'Upcoming' }
+          ]);
+
+          // OBSOLETE/UNUSED STATES (Kept for Hooks consistency)
+          const [newStrikeRate] = useState('');
+          const [newRunsScored] = useState('');
+          const [selectedAthlete] = useState(null);
+          const [requestItem] = useState('');
+          const [requestQuantity] = useState(1);
+          const [equipmentRequests] = useState([]); 
+          const [paymentRecords] = useState([]); 
+
+          // Static Data
+          const facilities = [
+            { name: 'Cricket', icon: '🏏', available: 4 },
+            { name: 'Volleyball', icon: '🏐', available: 3 },
+            { name: 'Badminton', icon: '🏸', available: 5 },
+            { name: 'Gymnasium', icon: '💪', available: 2 },
+            { name: 'Swimming Pool', icon: '🏊', available: 3 },
+            { name: 'Table Tennis', icon: '🏓', available: 4 },
+            { name: 'Squash', icon: '🎾', available: 2 },
+          ];
+          const timeSlots = [
+            { time: '6:00 PM', status: 'available' },
+            { time: '7:00 PM', status: 'available' },
+            { time: '8:00 PM', status: 'available' },
+            { time: '9:00 PM', status: 'booked' },
+            { time: '10:00 PM', status: 'booked' },
+          ];
+
+          // --- Handlers ---
+
+          const handleLogin = () => {
+            // Mock user login - assumes the generic user
+            const genericUser = userRecords.find(u => u.id === 'S9999') || { id: 'S9999', name: 'Student Default', type: 'Student' };
+            setCurrentUser(genericUser); 
+            setCurrentPage('dashboard');
+            setBreadcrumbs(['Dashboard']);
+          };
+          
+          const handleDemoLogin = (role) => {
+            const foundUser = userRecords.find(u => u.type === role);
+            let mockUser;
+
+            if (foundUser) {
+                mockUser = foundUser;
+            } else {
+                mockUser = { id: 'D' + Math.floor(Math.random() * 1000), name: role + ' Demo', type: role, email: 'demo@giki.edu.pk' };
+            }
+            
+            if (mockUser) {
+                setCurrentUser({ name: mockUser.name, type: mockUser.type, id: mockUser.id });
+                setNotification({ message: `Logged in as ${mockUser.type} (${mockUser.name}).`, type: 'info' });
+                setTimeout(() => setNotification(null), 3000);
+                setCurrentPage('dashboard');
+                setBreadcrumbs(['Dashboard']);
+            }
+          };
+
+          const handleRegister = () => {
+            if (userType) {
+              setCurrentUser({ name: 'New User', type: userType, id: 'R' + Math.floor(Math.random() * 1000) });
+              setCurrentPage('dashboard');
+              setBreadcrumbs(['Dashboard']);
+              setUserType('');
+            } else {
+              setNotification({ message: 'Please select a User Type.', type: 'error' });
+              setTimeout(() => setNotification(null), 3000);
+            }
+          };
+
+          const handleBooking = () => {
+            if (selectedFacility && selectedTime) {
+              const isBookingConfirmed = currentUser?.type === 'Admin'; 
+              
+              const newBooking = {
+                id: bookings.length + 1,
+                facility: selectedFacility,
+                date: 'Nov 25, 2025',
+                time: selectedTime,
+                status: isBookingConfirmed ? 'Confirmed' : 'Pending', 
+                userRef: currentUser?.id || 'S9999',
+                paymentStatus: 'Pending'
+              };
+              setBookings([...bookings, newBooking]);
+              setNotification({ 
+                message: isBookingConfirmed 
+                    ? 'Booking Confirmed immediately.'
+                    : 'Booking request sent for Admin approval.', 
+                type: 'success' 
+              });
+              setTimeout(() => setNotification(null), 3000);
+              setCurrentPage('dashboard');
+              setSelectedFacility('');
+              setSelectedTime('');
+            }
+          };
+          
+          const handleAcceptRequest = (bookingId) => {
+            const updatedBookings = bookings.map(b =>
+              b.id === bookingId ? { ...b, status: 'Confirmed', paymentStatus: 'Pending' } : b
+            );
+            setBookings(updatedBookings);
+            setNotification({ message: `Booking ID ${bookingId} accepted and confirmed.`, type: 'success' });
+            setTimeout(() => setNotification(null), 3000);
+            setAdminBookingTab('Requests'); 
+          };
+
+          const handleRejectRequest = (bookingId) => {
+            handleCancelBooking(bookingId, `Booking ID ${bookingId}`, true);
+            setNotification({ message: `Booking ID ${bookingId} rejected and cancelled.`, type: 'error' });
+            setAdminBookingTab('Requests'); 
+          };
+
+          const handleReschedule = () => {
+            if (bookingToReschedule && selectedTime) {
+              const updatedBookings = bookings.map(b =>
+                b.id === bookingToReschedule.id
+                  ? { ...b, time: selectedTime, status: 'Rescheduled' }
+                  : b
+              );
+              setBookings(updatedBookings);
+              setNotification({ message: `Booking for ${bookingToReschedule.facility} rescheduled to ${selectedTime}!`, type: 'success' });
+              setTimeout(() => setNotification(null), 3000);
+              setBookingToReschedule(null);
+              setSelectedTime('');
+              handleNavigate('mybookings', 'My Bookings');
+            } else {
+               setNotification({ message: 'Please select a new time slot.', type: 'error' });
+               setTimeout(() => setNotification(null), 3000);
+            }
+          };
+
+          const handleCancelBooking = (bookingId, facilityName, isAdmin = false) => {
+            const updatedBookings = bookings.filter(b => b.id !== bookingId);
+            setBookings(updatedBookings);
+            setNotification({ 
+              message: `${facilityName} booking cancelled successfully${isAdmin ? ' by Admin.' : '.'}`, 
+              type: 'error' 
+            });
+            setTimeout(() => setNotification(null), 3000);
+            if (isAdmin) setAdminBookingTab('Booked');
+          };
+          
+          const handleMaintenanceAlert = () => {
+            if (!maintenanceFacility || !maintenanceDateStart || !maintenanceDateEnd || !maintenanceReason) {
+                setNotification({ message: 'Please fill out all maintenance fields.', type: 'error' });
+                setTimeout(() => setNotification(null), 3000);
+                return;
+            }
+
+            const alertMessage = 
+                `${maintenanceFacility} is temporarily unavailable from ${maintenanceDateStart} to ${maintenanceDateEnd} due to maintenance: ${maintenanceReason}. All affected bookings have been cancelled.`;
+
+            // 1. Create a new notification
+            const newNotification = {
+                id: mockNotifications.length + 1,
+                message: alertMessage,
+                type: 'warning',
+                isRead: false
+            };
+            setMockNotifications([newNotification, ...mockNotifications]);
+            setUnreadCount(prev => prev + 1); 
+
+            // 2. Add to maintenance records
+            const newMaintenanceRecord = {
+                id: maintenanceRecords.length + 1,
+                facility: maintenanceFacility,
+                reason: maintenanceReason,
+                start: maintenanceDateStart,
+                end: maintenanceDateEnd,
+                status: 'Active'
+            };
+            setMaintenanceRecords(prev => [...prev, newMaintenanceRecord]);
+
+            // 3. Cancel affected bookings
+            const updatedBookings = bookings.filter(b => b.facility !== maintenanceFacility);
+            setBookings(updatedBookings);
+
+            // 4. Clear form and notify admin
+            setMaintenanceFacility('');
+            setMaintenanceDateStart('');
+            setMaintenanceDateEnd('');
+            setMaintenanceReason('');
+
+            setNotification({ 
+                message: `Maintenance alert sent and all ${maintenanceFacility} bookings cancelled.`, 
+                type: 'success' 
+            });
+            setTimeout(() => setNotification(null), 3000);
+            setCurrentPage('dashboard');
+          };
+
+          const markAllAsRead = () => {
+            setUnreadCount(0);
+            setMockNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
+            setShowNotifications(false);
+            setNotification({ message: 'All notifications marked as read.', type: 'info' });
+            setTimeout(() => setNotification(null), 3000);
+          };
+
+          const handleNavigate = (page, breadcrumb, filter = null) => {
+            setFilteredFacility(filter); 
+            if (page === 'manage_bookings' && filter) {
+                setAdminBookingTab('Booked'); 
+            }
+            if (page === 'availability' && filter) {
+                setAdminAvailabilityTab('Available'); // Reset tab on facility filter selection for Availability
+            }
+            setCurrentPage(page);
+            setBreadcrumbs([
+                page === 'dashboard' ? 'Dashboard' : breadcrumbs[0],
+                breadcrumb
+            ].filter(Boolean));
+          };
+          
+          // Helper function to get user details
+          const getUserName = (userId) => {
+            return userRecords.find(u => u.id === userId)?.name || 'Unknown User';
+          };
+          // Helper function to get user type
+          const getUserType = (userId) => {
+            return userRecords.find(u => u.id === userId)?.type || 'N/A';
+          };
+
+          // --- Screens / Views ---
+
+          // LOGIN SCREEN 
+          if (currentPage === 'login') {
+            return (
+              <div className="min-h-screen bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center p-4">
+                <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
+                  <div className="text-center mb-8">
+                    <h1 className="text-4xl font-bold text-blue-600 mb-2">GIKI</h1>
+                    <p className="text-gray-600">Sports Complex Management</p>
+                  </div>
+                  <div className="space-y-4 mb-6">
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Email</label>
+                      <input type="email" placeholder="your.email@giki.edu.pk" className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 outline-none" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Password</label>
+                      <input type="password" placeholder="At least 8 characters" className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 outline-none" />
+                    </div>
+                  </div>
+                  <button onClick={handleLogin} className="w-full py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition mb-4">
+                    Sign In
+                  </button>
+                  
+                  <div className="text-center my-6">
+                    <span className="text-sm text-gray-500">— OR —</span>
+                  </div>
+
+                  {/* DEMO LOGIN SECTION */}
+                  <div className="space-y-4">
+                      <label className="block text-lg font-bold text-gray-700 mb-1">Quick Demo Access</label>
+                      <select 
+                          value={demoRole} 
+                          onChange={(e) => setDemoRole(e.target.value)} 
+                          className="w-full px-4 py-3 border-2 border-blue-400 rounded-lg bg-blue-50 text-blue-800 font-semibold outline-none focus:border-blue-600"
+                      >
+                          <option value="Admin">Admin Panel Demo</option>
+                          <option value="Student">Student Demo</option>
+                          <option value="Coach">Coach Demo</option>
+                          <option value="Faculty">Faculty Demo</option>
+                      </select>
+                      <button 
+                          onClick={() => handleDemoLogin(demoRole)} 
+                          className="w-full py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition"
+                      >
+                          Access as {demoRole}
+                      </button>
+                  </div>
+                  
+                  <button onClick={() => setCurrentPage('register')} className="w-full py-3 border-2 border-blue-600 text-blue-600 font-semibold rounded-lg hover:bg-blue-50 transition mt-6">
+                    Create Account
+                  </button>
+                </div>
+              </div>
+            );
+          }
+
+          // REGISTRATION SCREEN 
+          if (currentPage === 'register') {
+            return (
+              <div className="min-h-screen bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center p-4">
+                <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
+                  <h2 className="text-3xl font-bold text-gray-800 mb-6">Create Account</h2>
+                            <div className="space-y-4 mb-6">
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Full Name</label>
+                      <input type="text" placeholder="Your Full Name" className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 outline-none" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Email</label>
+                      <input type="email" placeholder="your.email@giki.edu.pk" className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 outline-none" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Student/Employee ID</label>
+                      <input type="text" placeholder="2023-316" className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 outline-none" />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">User Type</label>
+                      <select value={userType} onChange={(e) => setUserType(e.target.value)} className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 outline-none">
+                        <option value="">Select User Type</option>
+                        <option value="Student">Student</option>
+                        <option value="Faculty">Faculty</option>
+                        <option value="Coach">Coach</option>
+                        <option value="Admin">Admin</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Password</label>
+                      <input type="password" placeholder="At least 8 characters" className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 outline-none" />
+                      <p className="text-xs text-gray-500 mt-1">8+ characters required</p>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Confirm Password</label>
+                      <input type="password" placeholder="Confirm your password" className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 outline-none" />
+                    </div>
+                  </div>
+                  <button onClick={() => { handleRegister(); setDemoRole(userType); }} className="w-full py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition mb-3">
+                    Create Account
+                  </button>
+                  <button onClick={() => setCurrentPage('login')} className="w-full py-3 text-blue-600 font-semibold hover:bg-blue-50 rounded-lg transition">
+                    Back to Login
+                  </button>
+                </div>
+              </div>
+            );
+          }
+
+          // MAIN DASHBOARD 
+          if (currentPage === 'dashboard') {
+            const isAdmin = currentUser?.type === 'Admin';
+
+            return (
+              <div className="min-h-screen bg-gray-50">
+                <div className="bg-gradient-to-r from-blue-600 to-blue-800 text-white p-8 shadow-xl">
+                  <div className="max-w-7xl mx-auto flex justify-between items-center">
+                    <div>
+                      <h1 className="text-4xl font-bold">GIKI Sports Complex</h1>
+                      <p className="text-blue-100 mt-1 text-lg">Welcome, {currentUser?.name} ({currentUser?.type})!</p>
+                    </div>
+                    <div className="flex gap-6 items-center">
+                      <div className="relative">
+                        <Bell 
+                          className="w-7 h-7 cursor-pointer hover:scale-110 transition" 
+                          onClick={() => setShowNotifications(!showNotifications)}
+                        />
+                        {/* Notification Badge */}
+                        {unreadCount > 0 && (
+                          <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center pointer-events-none">
+                            {unreadCount}
+                          </span>
+                        )}
+
+                        {/* Notification Dropdown Panel */}
+                        {showNotifications && (
+                          <div className="absolute right-0 mt-3 w-80 bg-white rounded-xl shadow-2xl overflow-hidden z-20 border border-gray-200 top-14">
+                            <div className="p-4 border-b flex justify-between items-center">
+                              <h3 className="font-bold text-gray-800 text-lg">Notifications ({unreadCount})</h3>
+                              {unreadCount > 0 && (
+                                <button 
+                                  onClick={markAllAsRead} 
+                                  className="text-sm text-blue-600 hover:text-blue-800 font-semibold"
+                                >
+                                  Mark all as read
+                                </button>
+                              )}
+                            </div>
+                            <div className="max-h-80 overflow-y-auto">
+                              {mockNotifications.length > 0 ? mockNotifications.map((n) => (
+                                <div 
+                                  key={n.id} 
+                                  className={`p-4 border-b border-gray-100 text-base cursor-pointer hover:bg-gray-50 transition ${n.isRead ? 'text-gray-500' : 'bg-blue-50 font-medium text-gray-800'}`}
+                                >
+                                  {n.message}
+                                </div>
+                              )) : (
+                                <div className="p-4 text-center text-gray-500 text-sm">No new notifications.</div>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                      <button onClick={() => { setCurrentPage('login'); setCurrentUser(null); }} className="flex items-center gap-2 bg-blue-500 hover:bg-blue-700 px-4 py-2 rounded-lg transition text-base font-semibold">
+                        <LogOut className="w-5 h-5" /> Logout
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-white border-b border-gray-200 px-6 py-4">
+                  <div className="max-w-7xl mx-auto text-sm text-gray-600">
+                    {breadcrumbs.map((crumb, i) => (
+                      <span key={i}>{i > 0 && <span className="mx-1 text-gray-400">/</span>}{crumb}</span>
+                    ))}
+                  </div>
+                </div>
+                {notification && (
+                  <div className={`bg-${notification.type === 'success' ? 'green' : notification.type === 'info' ? 'blue' : notification.type === 'error' ? 'red' : notification.type === 'warning' ? 'yellow' : 'gray'}-500 text-white p-4 mx-6 mt-4 rounded-lg flex justify-between items-center shadow-md`}>
+                    <span>{notification.message}</span>
+                    <button onClick={() => setNotification(null)} className="text-xl font-bold opacity-75 hover:opacity-100">×</button>
+                  </div>
+                )}
+                <div className="max-w-7xl mx-auto p-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+                    {isAdmin ? (
+                      // ADMIN TILES
+                      <>
+                        <button
+                          onClick={() => handleNavigate('manage_bookings', 'Manage Bookings')} // Navigation to the facility selection screen
+                          className="bg-white p-6 md:p-8 rounded-xl shadow-xl hover:shadow-2xl transition transform hover:scale-[1.02] cursor-pointer border-l-8 border-green-600 flex items-center gap-4 h-full min-h-[140px]"
+                        >
+                          <Database className="w-10 h-10 text-green-600" />
+                          <div>
+                            <h3 className="font-bold text-gray-800 text-xl">Manage Bookings</h3>
+                            <p className="text-sm text-gray-500 mt-1">View/Cancel all reservations</p>
+                          </div>
+                        </button>
+                        <button
+                          onClick={() => handleNavigate('maintenance_alert', 'Send Alert')}
+                          className="bg-white p-6 md:p-8 rounded-xl shadow-xl hover:shadow-2xl transition transform hover:scale-[1.02] cursor-pointer border-l-8 border-orange-600 flex items-center gap-4 h-full min-h-[140px]"
+                        >
+                          <AlertTriangle className="w-10 h-10 text-orange-600" />
+                          <div>
+                            <h3 className="font-bold text-gray-800 text-xl">Send Maintenance Alert</h3>
+                            <p className="text-sm text-gray-500 mt-1">Communicate facility closures</p>
+                          </div>
+                        </button>
+                         <button
+                          onClick={() => handleNavigate('availability', 'View Availability')}
+                          className="bg-white p-6 md:p-8 rounded-xl shadow-xl hover:shadow-2xl transition transform hover:scale-[1.02] cursor-pointer border-l-8 border-blue-600 flex items-center gap-4 h-full min-h-[140px]"
+                        >
+                          <MapPin className="w-10 h-10 text-blue-600" />
+                          <div>
+                            <h3 className="font-bold text-gray-800 text-xl">View Availability</h3>
+                            <p className="text-sm text-gray-500 mt-1">Check facility status</p>
+                          </div>
+                        </button>
+                        <button
+                          onClick={() => handleNavigate('user_records', 'User Records')}
+                          className="bg-white p-6 md:p-8 rounded-xl shadow-xl hover:shadow-2xl transition transform hover:scale-[1.02] cursor-pointer border-l-8 border-purple-600 flex items-center gap-4 h-full min-h-[140px]"
+                        >
+                          <Users className="w-10 h-10 text-purple-600" />
+                          <div>
+                            <h3 className="font-bold text-gray-800 text-xl">User Records</h3>
+                            <p className="text-sm text-gray-500 mt-1">View basic user data</p>
+                          </div>
+                        </button>
+                      </>
+                    ) : (
+                      // STUDENT/FACULTY/COACH TILES (Booking focused)
+                      <>
+                        <button
+                          onClick={() => handleNavigate('book', 'Book Facility')}
+                          className="bg-white p-6 md:p-8 rounded-xl shadow-xl hover:shadow-2xl transition transform hover:scale-[1.02] cursor-pointer border-l-8 border-blue-600 flex items-center gap-4 h-full min-h-[140px]"
+                        >
+                          <Calendar className="w-10 h-10 text-blue-600" />
+                          <div>
+                            <h3 className="font-bold text-gray-800 text-xl">Book Facility</h3>
+                            <p className="text-sm text-gray-500 mt-1">Reserve a court</p>
+                          </div>
+                        </button>
+                        <button
+                          onClick={() => handleNavigate('mybookings', 'My Bookings')}
+                          className="bg-white p-6 md:p-8 rounded-xl shadow-xl hover:shadow-2xl transition transform hover:scale-[1.02] cursor-pointer border-l-8 border-green-600 flex items-center gap-4 h-full min-h-[140px]"
+                        >
+                          <Clock className="w-10 h-10 text-green-600" />
+                          <div>
+                            <h3 className="font-bold text-gray-800 text-xl">My Bookings</h3>
+                            <p className="text-sm text-gray-500 mt-1">View reservations</p>
+                          </div>
+                        </button>
+                        <button
+                          onClick={() => handleNavigate('mybookings', 'My Bookings')}
+                          className="bg-white p-6 md:p-8 rounded-xl shadow-xl hover:shadow-2xl transition transform hover:scale-[1.02] cursor-pointer border-l-8 border-orange-600 flex items-center gap-4 h-full min-h-[140px]"
+                        >
+                          <RefreshCw className="w-10 h-10 text-orange-600" />
+                          <div>
+                            <h3 className="font-bold text-gray-800 text-xl">Reschedule Facility</h3>
+                            <p className="text-sm text-gray-500 mt-1">Change reservation time</p>
+                          </div>
+                        </button>
+                        <button
+                          onClick={() => handleNavigate('availability', 'View Availability')}
+                          className="bg-white p-6 md:p-8 rounded-xl shadow-xl hover:shadow-2xl transition transform hover:scale-[1.02] cursor-pointer border-l-8 border-purple-600 flex items-center gap-4 h-full min-h-[140px]"
+                        >
+                          <MapPin className="w-10 h-10 text-purple-600" />
+                          <div>
+                            <h3 className="font-bold text-gray-800 text-xl">View Availability</h3>
+                            <p className="text-sm text-gray-500 mt-1">Check status</p>
+                          </div>
+                        </button>
+                      </>
+                    )}
+                  </div>
+
+                  <div>
+                    <h2 className="text-2xl font-bold text-gray-800 mb-6">Latest Notifications</h2>
+                    <div className="space-y-4">
+                      {mockNotifications.slice(0, 5).map(n => (
+                        <div key={n.id} className={`bg-white p-4 rounded-xl shadow flex justify-between items-center border-l-4 h-full min-h-[70px] ${n.type === 'error' ? 'border-red-500' : n.type === 'warning' ? 'border-yellow-500' : 'border-blue-500'}`}>
+                          <p className="text-base text-gray-700">{n.message}</p>
+                          <MessageSquare className="w-5 h-5 text-gray-500 flex-shrink-0 ml-4" />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          // BOOKING PAGE (omitted for brevity, assume unchanged)
+          if (currentPage === 'book') {
+            return (
+              <div className="min-h-screen bg-gray-50">
+                <div className="bg-gradient-to-r from-blue-600 to-blue-800 text-white p-6 shadow-lg">
+                  <div className="max-w-7xl mx-auto">
+                    <h1 className="text-3xl font-bold">Book a Facility</h1>
+                    <p className="text-blue-100">Select your preferred facility and time slot</p>
+                  </div>
+                </div>
+                <div className="max-w-7xl mx-auto p-6">
+                  <div className="bg-white rounded-xl shadow-lg p-8">
+                    <h2 className="text-2xl font-bold text-gray-800 mb-6">Select Facility</h2>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                      {facilities.map((facility, i) => (
+                        <button
+                          key={i}
+                          onClick={() => { setSelectedFacility(facility.name); setSelectedTime(''); }} // Reset time on facility change
+                          className={`p-4 rounded-lg border-2 transition font-semibold ${
+                            selectedFacility === facility.name
+                              ? 'border-blue-600 bg-blue-50 text-blue-600'
+                              : 'border-gray-300 hover:border-blue-300 text-gray-700'
+                          }`}
+                        >
+                          <div className="text-2xl mb-2">{facility.icon}</div>
+                          {facility.name}
+                        </button>
+                      ))}
+                    </div>
+                    {selectedFacility && (
+                      <>
+                        <h2 className="text-2xl font-bold text-gray-800 mb-6">Select Time Slot for {selectedFacility}</h2>
+                        <div className="mb-6">
+                          <label className="block text-sm font-semibold text-gray-700 mb-3">Tomorrow (Nov 25, 2025)</label>
+                          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+                            {timeSlots.map((slot, i) => {
+                               // Determine if a slot is unavailable due to an existing Confirmed/Pending booking
+                               const isBooked = bookings.some(b => 
+                                   (b.facility === selectedFacility) && 
+                                   (b.time === slot.time) && 
+                                   (b.status === 'Confirmed' || b.status === 'Pending')
+                               );
+
+                               // This slot is for demonstration purposes, actual slot logic would be dynamic
+                               const isStaticBooked = slot.status === 'booked';
+
+                              return (
+                              <button
+                                key={i}
+                                onClick={() => setSelectedTime(slot.time)}
+                                disabled={isBooked || isStaticBooked}
+                                className={`p-3 rounded-lg border-2 font-semibold transition ${
+                                  isBooked || isStaticBooked
+                                    ? 'border-red-300 bg-red-50 text-red-400 cursor-not-allowed'
+                                    : selectedTime === slot.time
+                                    ? 'border-blue-600 bg-blue-100 text-blue-600'
+                                    : 'border-gray-300 hover:border-green-400 text-gray-700'
+                                }`}
+                              >
+                                {slot.time}
+                                <div className="text-xs mt-1">
+                                  {isBooked || isStaticBooked ? 'Booked' : 'Available'}
+                                </div>
+                              </button>
+                            );
+                            })}
+                          </div>
+                        </div>
+                        <div className="bg-blue-50 p-4 rounded-lg mb-6 border-l-4 border-blue-600">
+                          <h3 className="font-semibold text-gray-800 mb-2">Booking Summary</h3>
+                          <p className="text-gray-700">Facility: <strong>{selectedFacility}</strong></p>
+                          <p className="text-gray-700">Date: <strong>Nov 25, 2025</strong></p>
+                          <p className="text-gray-700">Time: <strong>{selectedTime || 'Not selected'}</strong></p>
+                        </div>
+                        <div className="flex flex-col sm:flex-row gap-4">
+                          <button onClick={() => { setCurrentPage('dashboard'); setSelectedFacility(''); setSelectedTime(''); }} className="flex-1 py-3 border-2 border-gray-300 text-gray-700 font-semibold rounded-lg hover:bg-gray-50 transition">
+                            Cancel
+                          </button>
+                          <button onClick={handleBooking} disabled={!selectedTime} className={`flex-1 py-3 font-semibold rounded-lg transition ${
+                            selectedTime
+                              ? 'bg-green-600 text-white hover:bg-green-700'
+                              : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                          }`}>
+                            Submit Request
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          // MY BOOKINGS PAGE (omitted for brevity, assume unchanged)
+          if (currentPage === 'mybookings') {
+            return (
+              <div className="min-h-screen bg-gray-50">
+                <div className="bg-gradient-to-r from-blue-600 to-blue-800 text-white p-6 shadow-lg">
+                  <div className="max-w-7xl mx-auto">
+                    <h1 className="text-3xl font-bold">My Bookings</h1>
+                    <p className="text-blue-100">Manage your facility reservations</p>
+                  </div>
+                </div>
+                <div className="max-w-7xl mx-auto p-6">
+                  <div className="space-y-4">
+                    {bookings.length > 0 ? bookings.filter(b => b.userRef === currentUser.id || b.userRef === 'S9999').map((booking) => ( 
+                      <div key={booking.id} className="bg-white p-6 rounded-xl shadow hover:shadow-lg transition border-l-4 border-blue-600">
+                        <div className="flex justify-between items-start mb-4">
+                          <div>
+                            <h3 className="text-xl font-semibold text-gray-800 mb-2">{booking.facility}</h3>
+                            <div className="space-y-1 text-gray-600">
+                              <p className="flex items-center gap-2"><Calendar className="w-4 h-4 text-blue-500" /> {booking.date}</p>
+                              <p className="flex items-center gap-2"><Clock className="w-4 h-4 text-blue-500" /> {booking.time}</p>
+                              <p className="text-xs text-gray-500 mt-1">Payment: {booking.paymentStatus}</p>
+                            </div>
+                          </div>
+                          <span className={`px-4 py-2 rounded-full font-semibold ${
+                            booking.status === 'Confirmed' || booking.status === 'Rescheduled' ? 'bg-green-100 text-green-800' 
+                            : booking.status === 'Pending' ? 'bg-yellow-100 text-yellow-800'
+                            : 'bg-orange-100 text-orange-800'
+                          }`}>{booking.status}</span>
+                        </div>
+                        {booking.status === 'Confirmed' || booking.status === 'Rescheduled' ? (
+                          <div className="flex gap-3 pt-4 border-t">
+                            <button
+                              onClick={() => {
+                                  setBookingToReschedule(booking);
+                                  setSelectedFacility(booking.facility);
+                                  setSelectedTime(''); // Clear any pending time selection
+                                  handleNavigate('reschedule', 'Reschedule Facility');
+                              }}
+                              className="flex-1 py-2 border-2 border-blue-600 text-blue-600 font-semibold rounded-lg hover:bg-blue-50 transition flex items-center justify-center gap-2"
+                            >
+                              <RefreshCw className="w-4 h-4" /> Reschedule
+                            </button>
+                            <button 
+                              onClick={() => handleCancelBooking(booking.id, booking.facility)}
+                              className="flex-1 py-2 border-2 border-red-600 text-red-600 font-semibold rounded-lg hover:bg-red-50 transition"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                            <div className='pt-4 border-t text-sm text-gray-500'>
+                                Awaiting administrator confirmation. You can still cancel this request.
+                                <button 
+                                  onClick={() => handleCancelBooking(booking.id, booking.facility)}
+                                  className="ml-4 px-3 py-1 text-xs border border-red-400 text-red-600 font-semibold rounded-lg hover:bg-red-50 transition"
+                                >
+                                  Cancel Request
+                                </button>
+                            </div>
+                        )}
+                      </div>
+                    )) : (
+                        <div className="text-center p-8 bg-white rounded-lg shadow text-gray-500">
+                            You have no upcoming bookings or pending requests.
+                        </div>
+                    )}
+                  </div>
+                  <button onClick={() => setCurrentPage('dashboard')} className="mt-6 w-full py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition">
+                    Back to Dashboard
+                  </button>
+                </div>
+              </div>
+            );
+          }
+
+          // RESCHEDULE PAGE (omitted for brevity, assume unchanged)
+          if (currentPage === 'reschedule') {
+            if (!bookingToReschedule) {
+              return (
+                <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-6">
+                  <p className="text-red-600 mb-4">Error: No booking selected for rescheduling.</p>
+                  <button onClick={() => handleNavigate('mybookings', 'My Bookings')} className="py-3 px-6 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                    Go to My Bookings
+                  </button>
+                </div>
+              );
+            }
+            
+            return (
+              <div className="min-h-screen bg-gray-50">
+                <div className="bg-gradient-to-r from-blue-600 to-blue-800 text-white p-6 shadow-lg">
+                  <div className="max-w-7xl mx-auto">
+                    <h1 className="text-3xl font-bold">Reschedule Booking</h1>
+                    <p className="text-blue-100">Select a new time slot for your reservation</p>
+                  </div>
+                </div>
+                <div className="max-w-7xl mx-auto p-6">
+                  <div className="bg-white rounded-xl shadow-lg p-8">
+                    <div className="bg-yellow-50 p-4 rounded-lg mb-6 border-l-4 border-yellow-600">
+                        <h3 className="text-xl font-bold text-gray-800 mb-2 flex items-center gap-2"><RefreshCw className="w-5 h-5"/> Current Booking Details</h3>
+                        <p className="text-gray-700">Facility: <strong>{bookingToReschedule.facility}</strong></p>
+                        <p className="text-gray-700">Date: <strong>{bookingToReschedule.date}</strong></p>
+                        <p className="text-gray-700">Original Time: <strong>{bookingToReschedule.time}</strong></p>
+                    </div>
+
+                    <h2 className="text-2xl font-bold text-gray-800 mb-6">Select New Time Slot</h2>
+                    <div className="mb-6">
+                      <label className="block text-sm font-semibold text-gray-700 mb-3">Tomorrow (Nov 25, 2025)</label>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+                        {timeSlots.map((slot, i) => {
+                            const isBooked = bookings.some(b => 
+                                (b.facility === bookingToReschedule.facility) && 
+                                (b.time === slot.time) && 
+                                (b.status === 'Confirmed' || b.status === 'Pending' || b.status === 'Rescheduled')
+                            );
+                            const isCurrent = slot.time === bookingToReschedule.time;
+
+                            return (
+                            <button
+                              key={i}
+                              onClick={() => setSelectedTime(slot.time)}
+                              disabled={isBooked || isCurrent}
+                              className={`p-3 rounded-lg border-2 font-semibold transition 
+                                ${isBooked || isCurrent
+                                  ? 'border-gray-300 bg-gray-100 text-gray-400 cursor-not-allowed'
+                                  : selectedTime === slot.time
+                                    ? 'border-blue-600 bg-blue-100 text-blue-600'
+                                    : 'border-gray-300 hover:border-green-400 text-gray-700'
+                                }`}
+                            >
+                              {slot.time}
+                              <div className="text-xs mt-1">
+                                {isCurrent ? 'Current' : isBooked ? 'Booked' : 'Available'}
+                              </div>
+                            </button>
+                        );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="bg-blue-50 p-4 rounded-lg mb-6 border-l-4 border-blue-600">
+                      <h3 className="font-semibold text-gray-800 mb-2">New Booking Summary</h3>
+                      <p className="text-gray-700">Facility: <strong>{bookingToReschedule.facility}</strong></p>
+                      <p className="text-gray-700">New Time: <strong>{selectedTime || 'Not selected'}</strong></p>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row gap-4">
+                      <button onClick={() => { setBookingToReschedule(null); setSelectedTime(''); handleNavigate('mybookings', 'My Bookings'); }} className="flex-1 py-3 border-2 border-gray-300 text-gray-700 font-semibold rounded-lg hover:bg-gray-50 transition">
+                        Keep Original Time
+                      </button>
+                      <button 
+                        onClick={handleReschedule} 
+                        disabled={!selectedTime} 
+                        className={`flex-1 py-3 font-semibold rounded-lg transition ${
+                          selectedTime
+                            ? 'bg-orange-600 text-white hover:bg-orange-700'
+                            : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                        }`}
+                      >
+                        Confirm Reschedule
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          // AVAILABILITY PAGE 
+          if (currentPage === 'availability') {
+            const isAdmin = currentUser?.type === 'Admin';
+            const currentFacilityMaintenance = filteredFacility ? maintenanceRecords.filter(r => r.facility === filteredFacility) : [];
+            const facilityBookings = filteredFacility ? bookings.filter(b => b.facility === filteredFacility) : [];
+            
+            // Available Slots calculation for the detailed view
+            const availableSlots = timeSlots.filter(slot => 
+                !facilityBookings.some(b => b.time === slot.time && (b.status === 'Confirmed' || b.status === 'Pending' || b.status === 'Rescheduled'))
+            );
+
+            const tabs = [
+                { key: 'Available', label: `Available Slots (${availableSlots.length})` },
+                { key: 'Booked', label: `Booked Slots (${facilityBookings.length})` },
+                { key: 'Maintenance', label: `Maintenance Status (${currentFacilityMaintenance.length})` },
+            ];
+            
+            // RENDER CONTENT LOGIC
+            const renderAvailabilityContent = () => {
+                if (!filteredFacility) {
+                    // Step 1: Facility Selection (for Admin and general availability view)
+                    return (
+                        <div className="py-4">
+                            <h2 className="text-2xl font-bold text-gray-800 mb-4">Select Facility for Detailed Status</h2>
+                            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-4">
+                                {facilities.map((facility, i) => (
+                                    <button
+                                        key={i}
+                                        onClick={() => handleNavigate('availability', facility.name + ' Status', facility.name)}
+                                        className="bg-white p-4 rounded-xl shadow-md hover:shadow-lg transition text-center border-2 border-transparent hover:border-blue-600"
+                                    >
+                                        <div className="text-3xl mb-2">{facility.icon}</div>
+                                        <p className="font-semibold text-sm text-gray-800">{facility.name}</p>
+                                        <p className="text-xs text-green-600 mt-1">{facility.available} Available</p>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    );
+                }
+                
+                // Step 2: Detailed View Tabs (for Admin)
+                if (adminAvailabilityTab === 'Available') {
+                    return (
+                        <div className="p-6 bg-white rounded-xl shadow-lg">
+                            <h3 className="text-lg font-semibold mb-4 text-gray-700">Available Time Slots (Nov 25, 2025)</h3>
+                            <div className="grid grid-cols-3 md:grid-cols-5 gap-3">
+                                {availableSlots.length > 0 ? availableSlots.map((slot, i) => (
+                                    <div key={i} className="p-3 text-center rounded-lg bg-green-50 text-green-700 font-semibold border-2 border-green-300">
+                                        {slot.time}
+                                    </div>
+                                )) : (
+                                    <p className="col-span-5 text-center text-gray-500">No available slots found.</p>
+                                )}
+                            </div>
+                        </div>
+                    );
+                }
+                
+                if (adminAvailabilityTab === 'Booked') {
+                    return (
+                        <div className="bg-white rounded-xl shadow-lg overflow-x-auto">
+                            <table className="min-w-full divide-y divide-gray-200">
+                                <thead className="bg-gray-50">
+                                    <tr>
+                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Booking ID</th>
+                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date & Time</th>
+                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User (ID)</th>
+                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="bg-white divide-y divide-gray-200">
+                                    {facilityBookings.length > 0 ? facilityBookings.map((booking) => (
+                                        <tr key={booking.id} className="hover:bg-gray-50">
+                                            <td className="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{booking.id}</td>
+                                            <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-600">{booking.date} at {booking.time}</td>
+                                            <td className="px-4 py-4 whitespace-nowrap text-sm text-blue-600">{getUserName(booking.userRef)} ({booking.userRef})</td>
+                                            <td className="px-4 py-4 whitespace-nowrap">
+                                                <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                                                    booking.status === 'Confirmed' ? 'bg-green-100 text-green-800' 
+                                                    : booking.status === 'Rescheduled' ? 'bg-indigo-100 text-indigo-800'
+                                                    : 'bg-yellow-100 text-yellow-800'
+                                                }`}>
+                                                    {booking.status}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    )) : (
+                                        <tr>
+                                            <td colSpan="4" className="px-6 py-4 text-center text-gray-500">
+                                                No confirmed or pending bookings for {filteredFacility}.
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    );
+                }
+
+                if (adminAvailabilityTab === 'Maintenance') {
+                    return (
+                        <div className="bg-white rounded-xl shadow-lg overflow-x-auto">
+                            <table className="min-w-full divide-y divide-gray-200">
+                                <thead className="bg-gray-50">
+                                    <tr>
+                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reason</th>
+                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Start Date</th>
+                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">End Date</th>
+                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="bg-white divide-y divide-gray-200">
+                                    {currentFacilityMaintenance.length > 0 ? currentFacilityMaintenance.map((record) => (
+                                        <tr key={record.id} className="hover:bg-gray-50">
+                                            <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">{record.reason}</td>
+                                            <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-600">{record.start}</td>
+                                            <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-600">{record.end}</td>
+                                            <td className="px-4 py-4 whitespace-nowrap">
+                                                <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                                                    record.status === 'Active' ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800'
+                                                }`}>
+                                                    {record.status}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    )) : (
+                                        <tr>
+                                            <td colSpan="4" className="px-6 py-4 text-center text-gray-500">
+                                                No current or planned maintenance recorded for {filteredFacility}.
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    );
+                }
+                return null;
+            };
+
+            // Main Availability Return
+            return (
+              <div className="min-h-screen bg-gray-50">
+                <div className="bg-gradient-to-r from-blue-600 to-blue-800 text-white p-6 shadow-lg">
+                  <div className="max-w-7xl mx-auto">
+                    <h1 className="text-3xl font-bold">View Availability</h1>
+                    <p className="text-blue-100">{filteredFacility ? `Detailed Status for ${filteredFacility}` : 'Select a facility to check real-time status.'}</p>
+                  </div>
+                </div>
+                <div className="max-w-7xl mx-auto p-6">
+                    {filteredFacility && (
+                        <div className="flex border-b border-gray-200 mb-6 space-x-4">
+                            {tabs.map(tab => (
+                                <button
+                                    key={tab.key}
+                                    onClick={() => setAdminAvailabilityTab(tab.key)}
+                                    className={`pb-3 px-4 transition font-semibold ${
+                                        adminAvailabilityTab === tab.key
+                                            ? 'border-b-4 border-blue-600 text-blue-700'
+                                            : 'text-gray-500 hover:text-gray-700'
+                                    }`}
+                                >
+                                    {tab.label}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                    
+                    {renderAvailabilityContent()}
+
+                    <button onClick={() => setCurrentPage('dashboard')} className="mt-6 w-full py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition">
+                        Back to Dashboard
+                    </button>
+                    {filteredFacility && (
+                         <button onClick={() => handleNavigate('availability', 'View Availability', null)} className="mt-4 w-full py-3 border-2 border-blue-600 text-blue-600 font-semibold rounded-lg hover:bg-blue-50 transition">
+                            Change Facility Selection
+                        </button>
+                    )}
+                </div>
+              </div>
+            );
+          }
+
+          // ADMIN: USER RECORDS PAGE (omitted for brevity, assume unchanged)
+          if (currentPage === 'user_records') {
+            return (
+              <div className="min-h-screen bg-gray-50">
+                <div className="bg-gradient-to-r from-purple-600 to-purple-800 text-white p-6 shadow-lg">
+                  <div className="max-w-7xl mx-auto">
+                    <h1 className="text-3xl font-bold">User Records Snapshot</h1>
+                    <p className="text-purple-100">Basic details of all registered users.</p>
+                  </div>
+                </div>
+                <div className="max-w-7xl mx-auto p-6">
+                  <div className="bg-white rounded-xl shadow-lg overflow-x-auto">
+                    <table className="min-w-full divide-y divide-gray-200">
+                      <thead className="bg-gray-50">
+                        <tr>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                        </tr>
+                      </thead>
+                      <tbody className="bg-white divide-y divide-gray-200">
+                        {userRecords.map((user) => (
+                          <tr key={user.id} className="hover:bg-gray-50">
+                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{user.id}</td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{user.name}</td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-blue-600 font-semibold">{user.type}</td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{user.email || 'N/A'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <button onClick={() => setCurrentPage('dashboard')} className="mt-6 w-full py-3 bg-purple-600 text-white font-semibold rounded-lg hover:bg-purple-700 transition">
+                    Back to Dashboard
+                  </button>
+                </div>
+              </div>
+            );
+          }
+
+          // ADMIN: MANAGE BOOKINGS PAGE (omitted for brevity, assume unchanged)
+          if (currentPage === 'manage_bookings') {
+            
+            // Filter bookings based on selected facility, or show all if no filter is set
+            const allBookings = filteredFacility 
+              ? bookings.filter(b => b.facility === filteredFacility)
+              : bookings;
+
+            // Categorize bookings for tabs
+            const confirmedBookings = allBookings.filter(b => b.status === 'Confirmed' || b.status === 'Rescheduled');
+            const pendingRequests = allBookings.filter(b => b.status === 'Pending');
+
+            // Get available slots for the selected facility (mock logic)
+            const facilitySlots = filteredFacility 
+                ? timeSlots.filter(slot => !allBookings.some(b => b.time === slot.time && (b.status === 'Confirmed' || b.status === 'Pending' || b.status === 'Rescheduled')))
+                : [];
+
+            const tabs = [
+                { key: 'Booked', label: `Confirmed (${confirmedBookings.length})`, count: confirmedBookings.length },
+                { key: 'Requests', label: `Requests (${pendingRequests.length})`, count: pendingRequests.length },
+                { key: 'Available', label: `Available Slots`, count: facilitySlots.length },
+            ];
+            
+            // Determine content based on selected tab or filter status
+            const renderContent = () => {
+                if (!filteredFacility) {
+                    // Display Facility Selection when no facility is filtered (Admin workflow step 2)
+                    return (
+                        <div className="py-4">
+                            <h2 className="text-2xl font-bold text-gray-800 mb-4">Quick Facility Management</h2>
+                            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-4">
+                                {facilities.map((facility, i) => (
+                                    <button
+                                        key={i}
+                                        onClick={() => handleNavigate('manage_bookings', facility.name + ' Management', facility.name)}
+                                        className="bg-white p-4 rounded-xl shadow-md hover:shadow-lg transition text-center border-2 border-transparent hover:border-blue-600"
+                                    >
+                                        <div className="text-3xl mb-2">{facility.icon}</div>
+                                        <p className="font-semibold text-sm text-gray-800">{facility.name}</p>
+                                        <p className="text-xs text-green-600 mt-1">{facility.available} Available</p>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    );
+                }
+
+                if (adminBookingTab === 'Available') {
+                    return (
+                        <div className="p-6 bg-white rounded-xl shadow-lg">
+                            <h3 className="text-lg font-semibold mb-4 text-gray-700">Available Slots for {filteredFacility} on Nov 25, 2025</h3>
+                            <div className="grid grid-cols-3 md:grid-cols-5 gap-3">
+                                {facilitySlots.length > 0 ? facilitySlots.map((slot, i) => (
+                                    <div key={i} className="p-3 text-center rounded-lg bg-green-50 text-green-700 font-semibold border-2 border-green-300">
+                                        {slot.time}
+                                    </div>
+                                )) : (
+                                    <p className="col-span-5 text-center text-gray-500">No available slots found for this facility.</p>
+                                )}
+                            </div>
+                        </div>
+                    );
+                }
+
+                const data = adminBookingTab === 'Booked' ? confirmedBookings : pendingRequests;
+                
+                return (
+                    <div className="bg-white rounded-xl shadow-lg overflow-x-auto">
+                        <table className="min-w-full divide-y divide-gray-200">
+                            <thead className="bg-gray-50">
+                                <tr>
+                                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Facility</th>
+                                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date & Time</th>
+                                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User (ID/Type)</th>
+                                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody className="bg-white divide-y divide-gray-200">
+                                {data.length > 0 ? data.map((booking) => (
+                                    <tr key={booking.id} className="hover:bg-gray-50">
+                                        <td className="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{booking.id}</td>
+                                        <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-600">{booking.facility}</td>
+                                        <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-600">{booking.date} at {booking.time}</td>
+                                        <td className="px-4 py-4 whitespace-nowrap text-sm text-blue-600">
+                                            {getUserName(booking.userRef)} 
+                                            <span className="text-xs text-gray-500"> ({booking.userRef}/{getUserType(booking.userRef)})</span>
+                                        </td>
+                                        <td className="px-4 py-4 whitespace-nowrap">
+                                            <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                                                booking.status === 'Confirmed' ? 'bg-green-100 text-green-800' 
+                                                : booking.status === 'Rescheduled' ? 'bg-indigo-100 text-indigo-800'
+                                                : 'bg-yellow-100 text-yellow-800'
+                                            }`}>
+                                                {booking.status}
+                                            </span>
+                                        </td>
+                                        <td className="px-4 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                                            {booking.status === 'Pending' ? (
+                                                <>
+                                                    <button 
+                                                        onClick={() => handleAcceptRequest(booking.id)}
+                                                        className="text-white bg-green-500 hover:bg-green-600 transition font-semibold text-xs py-1 px-3 rounded-full flex items-center gap-1 justify-center"
+                                                    >
+                                                        <Check className="w-3 h-3"/> Accept
+                                                    </button>
+                                                    <button 
+                                                        onClick={() => handleRejectRequest(booking.id)}
+                                                        className="text-white bg-red-500 hover:bg-red-600 transition font-semibold text-xs py-1 px-3 rounded-full flex items-center gap-1 justify-center mt-1"
+                                                    >
+                                                        <X className="w-3 h-3"/> Reject
+                                                    </button>
+                                                </>
+                                            ) : (
+                                                <button 
+                                                    onClick={() => handleCancelBooking(booking.id, booking.facility, true)}
+                                                    className="text-red-600 hover:text-red-900 transition font-semibold text-xs py-1 px-2 rounded bg-red-100/50 flex items-center gap-1 ml-auto"
+                                                >
+                                                    <Trash2 className="w-4 h-4" /> Cancel
+                                                </button>
+                                            )}
+                                        </td>
+                                    </tr>
+                                )) : (
+                                    <tr>
+                                        <td colSpan="6" className="px-6 py-4 text-center text-gray-500">
+                                            No {adminBookingTab === 'Booked' ? 'confirmed bookings' : 'pending requests'} found.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                );
+            };
+
+            return (
+              <div className="min-h-screen bg-gray-50">
+                <div className="bg-gradient-to-r from-green-600 to-green-800 text-white p-6 shadow-lg">
+                  <div className="max-w-7xl mx-auto">
+                    <h1 className="text-3xl font-bold">Manage Facility Bookings</h1>
+                    <p className="text-green-100">{filteredFacility ? `Facility: ${filteredFacility}` : 'Step 1: Select a Facility for Management'}</p>
+                  </div>
+                </div>
+                <div className="max-w-7xl mx-auto p-6">
+                    {filteredFacility && (
+                        <div className="flex border-b border-gray-200 mb-6 space-x-4">
+                            {tabs.map(tab => (
+                                <button
+                                    key={tab.key}
+                                    onClick={() => setAdminBookingTab(tab.key)}
+                                    className={`pb-3 px-4 transition font-semibold ${
+                                        adminBookingTab === tab.key
+                                            ? 'border-b-4 border-green-600 text-green-700'
+                                            : 'text-gray-500 hover:text-gray-700'
+                                    }`}
+                                >
+                                    {tab.label}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                    
+                    {renderContent()}
+
+                    <button onClick={() => handleNavigate('dashboard', 'Dashboard')} className="mt-6 w-full py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition">
+                        Back to Dashboard
+                    </button>
+                    {filteredFacility && (
+                         <button onClick={() => handleNavigate('manage_bookings', 'Manage Bookings', null)} className="mt-4 w-full py-3 border-2 border-green-600 text-green-600 font-semibold rounded-lg hover:bg-green-50 transition">
+                            Change Facility Selection
+                        </button>
+                    )}
+                </div>
+              </div>
+            );
+          }
+
+          // ADMIN: MAINTENANCE ALERT PAGE (omitted for brevity, assume unchanged)
+          if (currentPage === 'maintenance_alert') {
+            return (
+              <div className="min-h-screen bg-gray-50">
+                <div className="bg-gradient-to-r from-orange-600 to-orange-800 text-white p-6 shadow-lg">
+                  <div className="max-w-7xl mx-auto">
+                    <h1 className="text-3xl font-bold">Send Maintenance Alert</h1>
+                    <p className="text-orange-100">Notify all users about facility maintenance and automatically cancel bookings.</p>
+                  </div>
+                </div>
+                <div className="max-w-7xl mx-auto p-6">
+                  <div className="bg-white rounded-xl shadow-lg p-8">
+                    <h2 className="text-2xl font-bold text-gray-800 mb-6">Maintenance Details</h2>
+                    <div className="space-y-4 mb-6">
+                        <div>
+                            <label className="block text-sm font-semibold text-gray-700 mb-2">Facility to Close</label>
+                            <select 
+                                value={maintenanceFacility} 
+                                onChange={(e) => setMaintenanceFacility(e.target.value)} 
+                                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-orange-500 outline-none"
+                            >
+                                <option value="">Select Facility</option>
+                                {facilities.map((f, i) => <option key={i} value={f.name}>{f.name}</option>)}
+                            </select>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">Start Date</label>
+                                <input 
+                                    type="date" 
+                                    value={maintenanceDateStart} 
+                                    onChange={(e) => setMaintenanceDateStart(e.target.value)}
+                                    className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-orange-500 outline-none"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">End Date</label>
+                                <input 
+                                    type="date" 
+                                    value={maintenanceDateEnd} 
+                                    onChange={(e) => setMaintenanceDateEnd(e.target.value)}
+                                    className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-orange-500 outline-none"
+                                />
+                            </div>
+                        </div>
+                        <div>
+                            <label className="block text-sm font-semibold text-gray-700 mb-2">Reason for Closure</label>
+                            <textarea
+                                value={maintenanceReason}
+                                onChange={(e) => setMaintenanceReason(e.target.value)}
+                                rows="3"
+                                placeholder="e.g., Annual floor polishing, electrical repairs, water treatment."
+                                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-orange-500 outline-none resize-none"
+                            ></textarea>
+                        </div>
+                    </div>
+                    <button 
+                        onClick={handleMaintenanceAlert}
+                        disabled={!maintenanceFacility || !maintenanceDateStart || !maintenanceDateEnd || !maintenanceReason}
+                        className="w-full py-3 bg-orange-600 text-white font-semibold rounded-lg hover:bg-orange-700 transition disabled:bg-gray-400 disabled:cursor-not-allowed"
+                    >
+                        Send Alert & Cancel Affected Bookings
+                    </button>
+                  </div>
+                  <button onClick={() => setCurrentPage('dashboard')} className="mt-6 w-full py-3 border-2 border-orange-600 text-orange-600 font-semibold rounded-lg hover:bg-orange-50 transition">
+                    Back to Dashboard
+                  </button>
+                </div>
+              </div>
+            );
+          }
+
+
+          // Fallback or just empty screen
+          return null;
+        };
+
+        // Mount the component
+        const App = () => (
+            <GIKISportsComplex />
+        );
+
+        // FIX: Removed window.onload to allow immediate rendering, which is more reliable 
+        // in this single-file, sandbox environment.
+        const container = document.getElementById('root');
+        const root = ReactDOM.createRoot(container);
+        root.render(<App />);
+
+    </script>
+</body>
+</html>
